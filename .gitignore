@@ -1,0 +1,3 @@
+*.class
+portal_state.db
+.DS_Store

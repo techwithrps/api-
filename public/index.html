@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCMTR Operations Portal — SF &amp; ASR Desk</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --green-bg: #ecfdf5;
+      --green-bg-hover: #d1fae5;
+      --green-border: #10b981;
+      --green-text: #065f46;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --slate-badge: #f1f5f9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; color: var(--text); }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-group input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-full { width: 100%; padding: 10px; font-size: 13.5px; }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-sm { padding: 4px 10px; font-size: 11.5px; border-radius: 5px; }
+    .btn-dl { background: #1d4ed8; color: #fff; }
+    .btn-dl:hover { background: #1e40af; }
+    .btn-dl.done { background: #059669; color: #fff; }
+    .btn-dl.done:hover { background: #047857; }
+    .btn-zip { background: #475569; color: #fff; }
+    .btn-zip:hover { background: #334155; }
+
+    .quick-roles {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .quick-roles span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .err-msg { color: #dc2626; font-size: 12px; margin-bottom: 10px; display: none; }
+
+    /* App Layout */
+    .app-shell { display: none; min-height: 100vh; flex-direction: column; }
+    .topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+    .role-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      color: #dbeafe;
+    }
+    .role-pill.asr { background: #0f766e; color: #ccfbf1; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #94a3b8;
+      font-size: 11.5px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,.22);
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      flex: 1;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 20px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .kpi-val.green { color: #059669; }
+    .kpi-val.amber { color: #d97706; }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-input {
+      width: 270px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    select.ctrl {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    .tab-group { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 7px; }
+    .tab-btn {
+      border: none; background: transparent; padding: 5px 11px; font-size: 12px; font-weight: 600;
+      color: var(--muted); border-radius: 5px; cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+    /* Table Card - Designed to show 9-10 compact rows clearly with smooth scroll */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .table-scroll {
+      height: calc(100vh - 175px);
+      min-height: 465px;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr {
+      height: 42px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background-color .15s;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.row-group-a {
+      background: #f0f7ff;
+      box-shadow: inset 4px 0 0 #60a5fa;
+    }
+    tbody tr.row-group-a:hover { background: #e0f0ff; }
+    tbody tr.row-group-b {
+      background: #f5f3ff;
+      box-shadow: inset 4px 0 0 #a78bfa;
+    }
+    tbody tr.row-group-b:hover { background: #ede9fe; }
+    tbody tr.row-multi-cont {
+      background: #fffbeb;
+      box-shadow: inset 4px 0 0 #f59e0b;
+    }
+    tbody tr.row-multi-cont:hover { background: #fef3c7; }
+    tbody tr.group-end {
+      border-bottom: 2px solid #cbd5e1;
+    }
+    tbody tr.row-downloaded {
+      background: var(--green-bg);
+      box-shadow: inset 4px 0 0 var(--green-border);
+    }
+    tbody tr.row-downloaded:hover {
+      background: var(--green-bg-hover);
+    }
+    tbody td {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .mono {
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+    }
+    .cont-cell { font-weight: 600; color: #0f172a; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-green { background: #d1fae5; color: var(--green-text); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-slate { background: var(--slate-badge); color: #475569; }
+    .sb-trunc {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-bar {
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #334155;
+      font-weight: 500;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch {
+      width: 14px; height: 14px; border-radius: 4px; border: 1px solid #cbd5e1; display: inline-block;
+    }
+    .swatch-white { background: #ffffff; }
+    .swatch-blue { background: #dbeafe; border-color: #60a5fa; }
+    .swatch-amber { background: #fef3c7; border-color: #f59e0b; }
+    .swatch-green { background: #d1fae5; border-color: #10b981; }
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .loading-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 26px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-icon">SC</div>
+      <div>
+        <h1>SCMTR Operations Portal</h1>
+        <p>ACTL ICD Faridabad &bull; JKTI Rail Filing Desk</p>
+      </div>
+    </div>
+    <div id="loginErr" class="err-msg"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="e.g. sf_user or asr_user" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+    <div class="quick-roles">
+      <span>Quick Demo Login</span>
+      <div class="quick-grid">
+        <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('sf_user','sf123')">SF User (Custodian)</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('asr_user','asr123')">ASR User (JKTI Rail)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appShell" class="app-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">SCMTR Live Filing Portal</span>
+      <span id="roleBadge" class="role-pill">SF DESK</span>
+      <div id="adminTabs" class="tab-group" style="display:none; background:#1e293b;">
+        <button class="tab-btn active" style="color:#cbd5e1;" onclick="switchAdminView('SF', this)">SF Desk</button>
+        <button class="tab-btn" style="color:#cbd5e1;" onclick="switchAdminView('ASR', this)">ASR Desk</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="live-dot"><span class="dot"></span> Live Oracle DB &bull; Auto-sync 15s (<span id="lastSync">--:--</span>)</span>
+      <span id="userLabel" style="color:#e2e8f0;font-weight:600;"></span>
+      <button class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" id="searchBox" class="search-input" placeholder="Search Container, SB No..." oninput="renderTable()" />
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch swatch-white"></span> 1 Container = 1 SB</span>
+        <span class="legend-item"><span class="swatch swatch-blue"></span> 1 Container = Many SBs</span>
+        <span class="legend-item"><span class="swatch swatch-amber"></span> 1 SB = Many Containers</span>
+        <span class="legend-item"><span class="swatch swatch-green"></span> Downloaded</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="loadData(true)">&#8635; Refresh Now</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Table (9-10 visible rows at once) -->
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="footer-bar">
+        <span id="footerInfo">Showing 0 records</span>
+      </div>
+    </div>
+  </div>
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <span>Loading live data...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let token = localStorage.getItem('scmtr_token') || '';
+  let currentUser = null;
+  let activeView = 'SF'; // 'SF' or 'ASR'
+  let asrFilter = 'ALL';
+  let allRows = [];
+  let syncTimer = null;
+
+  async function init() {
+    if (token) {
+      try {
+        const res = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        if (res.ok) {
+          currentUser = await res.json();
+          showApp();
+          return;
+        }
+      } catch (e) {}
+      localStorage.removeItem('scmtr_token');
+      token = '';
+    }
+    document.getElementById('loginView').style.display = 'flex';
+  }
+
+  function quickLogin(u, p) {
+    document.getElementById('username').value = u;
+    document.getElementById('password').value = p;
+    doLogin(u, p);
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    doLogin(document.getElementById('username').value, document.getElementById('password').value);
+  });
+
+  async function doLogin(username, password) {
+    const errEl = document.getElementById('loginErr');
+    errEl.style.display = 'none';
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Login failed';
+      errEl.style.display = 'block';
+      return;
+    }
+    token = data.token;
+    localStorage.setItem('scmtr_token', token);
+    currentUser = data;
+    showApp();
+  }
+
+  function logout() {
+    localStorage.removeItem('scmtr_token');
+    token = '';
+    currentUser = null;
+    if (syncTimer) clearInterval(syncTimer);
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('loginView').style.display = 'flex';
+  }
+
+  function showApp() {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+    document.getElementById('userLabel').textContent = currentUser.displayName;
+
+    const badge = document.getElementById('roleBadge');
+    const adminTabs = document.getElementById('adminTabs');
+
+    if (currentUser.role === 'ADMIN') {
+      adminTabs.style.display = 'inline-flex';
+      activeView = 'SF';
+    } else {
+      adminTabs.style.display = 'none';
+      activeView = currentUser.role;
+    }
+
+    updateViewHeader();
+    loadData(true);
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(() => loadData(false), 15000);
+  }
+
+  function switchAdminView(view, btn) {
+    activeView = view;
+    document.querySelectorAll('#adminTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateViewHeader();
+    loadData();
+  }
+
+  function setAsrFilter(f, btn) {
+    asrFilter = f;
+    document.querySelectorAll('#asrFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadData();
+  }
+
+  function updateViewHeader() {
+    const badge = document.getElementById('roleBadge');
+    if (activeView === 'SF') {
+      badge.textContent = 'SF DESK';
+      badge.className = 'role-pill';
+    } else {
+      badge.textContent = 'ASR DESK';
+      badge.className = 'role-pill asr';
+    }
+  }
+
+  async function loadData(showLoader = false) {
+    const loader = document.getElementById('loadingOverlay');
+    if (showLoader && loader) loader.style.display = 'flex';
+    const days = 15;
+    const mode = 'R';
+    const url = activeView === 'SF'
+      ? `/api/sf/list?days=${days}&mode=${mode}`
+      : `/api/asr/list?days=${days}&mode=${mode}&filter=${asrFilter}`;
+
+    try {
+      const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+      if (res.status === 401) { logout(); return; }
+      const data = await res.json();
+      allRows = data.rows || [];
+      const now = new Date();
+      document.getElementById('lastSync').textContent = now.toTimeString().slice(0, 5);
+      renderTable();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      if (showLoader && loader) loader.style.display = 'none';
+    }
+  }
+
+  function renderTable() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    const filtered = allRows.filter(r => {
+      if (!q) return true;
+      return (r.contNo || '').toLowerCase().includes(q)
+        || (r.sealNo || '').toLowerCase().includes(q)
+        || (r.fileName || '').toLowerCase().includes(q)
+        || (r.sbSummary || r.sbNo || '').toLowerCase().includes(q)
+        || (r.exporter || '').toLowerCase().includes(q);
+    });
+
+    const head = document.getElementById('tableHead');
+    const body = document.getElementById('tableBody');
+
+    function fmtDate(yyyymmdd) {
+      if (!yyyymmdd) return '-';
+      return yyyymmdd.split(',').map(s => {
+        s = s.trim();
+        if (s.length === 8) return `${s.slice(6,8)}-${s.slice(4,6)}-${s.slice(0,4)}`;
+        return s;
+      }).join(', ');
+    }
+
+    if (activeView === 'SF') {
+      head.innerHTML = `<tr>
+        <th style="width:8%;">Serial No.</th>
+        <th style="width:15%;">Container No.</th>
+        <th style="width:13%;">Shipping Bill No</th>
+        <th style="width:12%;">SB Date</th>
+        <th style="width:12%;">Seal No.</th>
+        <th style="width:24%;">PCIN</th>
+        <th style="width:16%; text-align:right;">Download</th>
+      </tr>`;
+    } else {
+      head.innerHTML = `<tr>
+        <th style="width:8%;">Serial No.</th>
+        <th style="width:14%;">Container No.</th>
+        <th style="width:13%;">Shipping Bill No</th>
+        <th style="width:11%;">SB Date</th>
+        <th style="width:9%;">Packets</th>
+        <th style="width:9%;">Port</th>
+        <th style="width:22%;">Exporter</th>
+        <th style="width:14%; text-align:right;">Download</th>
+      </tr>`;
+    }
+
+    const colSpan = activeView === 'SF' ? 7 : 8;
+    if (filtered.length === 0) {
+      const emptyMsg = activeView === 'SF'
+        ? 'No SF records found.'
+        : 'No ASR files ready yet.';
+      body.innerHTML = `<tr><td colspan="${colSpan}" class="empty-state">${emptyMsg}</td></tr>`;
+    } else {
+      // 1. Not downloaded first, 2. Pending PCIN first, 3. Latest SB Date first
+      filtered.sort((a, b) => {
+        const aDl = (activeView === 'SF' ? a.sfDownloaded : a.asrDownloaded) ? 1 : 0;
+        const bDl = (activeView === 'SF' ? b.sfDownloaded : b.asrDownloaded) ? 1 : 0;
+        if (aDl !== bDl) return aDl - bDl;
+        const aPcin = a.hasPcin ? 1 : 0;
+        const bPcin = b.hasPcin ? 1 : 0;
+        if (aPcin !== bPcin) return aPcin - bPcin;
+        const da = a.sbDate || '';
+        const db = b.sbDate || '';
+        if (db !== da) return db.localeCompare(da);
+        if (b.mtyContId !== a.mtyContId) return b.mtyContId - a.mtyContId;
+        return (b.expDocId || 0) - (a.expDocId || 0);
+      });
+
+      const contColorMap = new Map();
+      let groupIdx = 0;
+      body.innerHTML = filtered.map((r, i) => {
+        const isGroup = r.sbCount > 1;
+        if (isGroup && !contColorMap.has(r.contNo)) {
+          groupIdx++;
+          contColorMap.set(r.contNo, groupIdx % 2 === 1 ? 'row-group-a' : 'row-group-b');
+        }
+        const next = filtered[i + 1];
+        const isGroupEnd = isGroup && (!next || next.contNo !== r.contNo);
+        const isMultiContSb = (r.sbContCount || 1) > 1;
+        const isDl = activeView === 'SF' ? r.sfDownloaded : r.asrDownloaded;
+        const groupCls = isMultiContSb
+          ? 'row-multi-cont'
+          : (isGroup ? contColorMap.get(r.contNo) : '');
+        const rowCls = [
+          isDl ? 'row-downloaded' : groupCls,
+          isGroupEnd ? 'group-end' : ''
+        ].filter(Boolean).join(' ');
+
+        const dlAction = activeView === 'SF'
+          ? `downloadSf(${r.mtyContId})`
+          : `downloadAsr(${r.mtyContId}, ${r.expDocId})`;
+
+        return `
+        <tr class="${rowCls}">
+          <td style="color:var(--muted);font-weight:600;">${i + 1}</td>
+          <td class="cont-cell mono">${r.contNo}</td>
+          <td class="mono" style="font-weight:600;">${r.sbNo}</td>
+          <td class="mono">${fmtDate(r.sbDate)}</td>
+          ${activeView === 'SF'
+            ? `<td class="mono">${r.sealNo || '-'}</td>
+               <td class="mono">${r.hasPcin ? r.mcin : '<span class="badge badge-amber">Pending</span>'}</td>`
+            : `<td class="mono">${r.packets || 0}</td>
+               <td><span class="badge badge-slate">${r.portRef || '-'}</span></td>
+               <td><span class="sb-trunc" style="max-width:100%;" title="${r.exporter || ''}">${r.exporter || '-'}</span></td>`}
+          <td style="text-align:right;">
+            <button class="btn btn-sm btn-dl ${isDl ? 'done' : ''}" onclick="${dlAction}">
+              ${isDl ? '&#10003; Downloaded' : 'Download'}
+            </button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    document.getElementById('footerInfo').textContent = `Showing ${filtered.length} of ${allRows.length} records`;
+  }
+
+  function downloadSf(mtyContId) {
+    window.location.href = `/api/sf/download?mtyContId=${mtyContId}&token=${encodeURIComponent(token)}`;
+    setTimeout(loadData, 700);
+  }
+
+  async function toggleSfDone(mtyContId, done) {
+    await fetch('/api/sf/toggle-done', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ mtyContId: String(mtyContId), done: String(done) })
+    });
+    loadData();
+  }
+
+  function downloadAsr(mtyContId, expDocId) {
+    window.location.href = `/api/asr/download?mtyContId=${mtyContId}&expDocId=${expDocId}&token=${encodeURIComponent(token)}`;
+    setTimeout(loadData, 700);
+  }
+
+  function downloadContZip(mtyContId) {
+    window.location.href = `/api/asr/download-container-zip?mtyContId=${mtyContId}&token=${encodeURIComponent(token)}`;
+    setTimeout(loadData, 900);
+  }
+
+  init();
+</script>
+</body>
+</html>
